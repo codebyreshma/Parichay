@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parichay – Digital Visiting Card Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Fraunces:wght@400;700&family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d1b19;--mute:#6b665f;--line:#ddd8cf;--accent:#1f6f5c;--accent-ink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--panel:#1f2226;--ink:#f1efe9;--mute:#9a968e;--line:#33373d;--accent:#5fd0b0;--accent-ink:#0d1f1a}}
+:root[data-theme="dark"]{--bg:#15171a;--panel:#1f2226;--ink:#f1efe9;--mute:#9a968e;--line:#33373d;--accent:#5fd0b0;--accent-ink:#0d1f1a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+header h1{font-size:clamp(1.9rem,5vw,2.9rem);font-weight:800;letter-spacing:-.03em;margin:0}
+header p{margin:2px 0 22px;color:var(--mute);max-width:56ch}
+.grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.preview{position:sticky;top:16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 20px 20px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0 4px}
+fieldset:first-child{border-top:0}
+legend{font-weight:800;font-size:1rem;padding:0 0 6px;float:left;width:100%}
+fieldset>*:not(legend){clear:both}
+label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=color]{padding:2px;height:42px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea{resize:vertical;min-height:70px}
+.row{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:520px){.row{grid-template-columns:1fr 1fr}}
+small{color:var(--mute);font-size:.78rem;font-weight:400}
+.themes{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{border-color:var(--ink)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font:inherit;font-weight:600;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink);text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.status{font-size:.8rem;color:var(--mute);margin:8px 0 0;min-height:1.2em}
+
+/* Card */
+.card{--c1:#1f6f5c;--c2:#7fd1ae;--cbg:#fff;--ctext:#1d1b19;border-radius:24px;overflow:hidden;background:var(--cbg);color:var(--ctext);box-shadow:0 12px 40px rgba(0,0,0,.18);max-width:380px;margin:0 auto;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.card[data-f="serif"]{font-family:"Fraunces",Georgia,serif}
+.card[data-f="round"]{font-family:"Baloo 2","Trebuchet MS",sans-serif}
+.top{background:linear-gradient(135deg,var(--c1),var(--c2));height:110px}
+.av{width:96px;height:96px;border-radius:50%;border:4px solid var(--cbg);margin:-48px 0 0 20px;background:var(--c1);color:#fff;display:grid;place-items:center;font-size:2rem;font-weight:800;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.body{padding:12px 20px 20px}
+.body h3{font-size:1.6rem;line-height:1.15;letter-spacing:-.02em;margin:4px 0 0;font-weight:800}
+.role{margin:2px 0 0;font-weight:600;color:var(--c1)}
+.bio{margin:12px 0;font-size:.95rem;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.chips li{font-size:.8rem;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c1) 14%,transparent);font-weight:600}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts a{text-align:center;padding:11px 8px;border-radius:12px;background:var(--c1);color:#fff;font-weight:600;font-size:.9rem;text-decoration:none}
+.acts a.o{background:transparent;color:var(--ctext);border:1.5px solid color-mix(in srgb,var(--ctext) 25%,transparent)}
+.acts a.full{grid-column:1/-1;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.acts a[hidden],.hide{display:none}
+.soc{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 0}
+.soc a{font-size:.85rem;font-weight:600;color:var(--c1);text-decoration:underline;text-underline-offset:3px}
+.meta{font-size:.85rem;opacity:.75;margin:12px 0 0}
+.qr{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ctext) 15%,transparent)}
+.qr .box{background:#fff;padding:6px;border-radius:8px;line-height:0;flex:none}
+.qr p{margin:0;font-size:.8rem;opacity:.75}
+/* layout: centered */
+.card[data-l="center"] .top{height:34px}
+.card[data-l="center"] .av{margin:-24px auto 0;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.card[data-l="center"] .body{text-align:center}
+.card[data-l="center"] .chips,.card[data-l="center"] .soc{justify-content:center}
+.card[data-l="center"] .qr{flex-direction:column;text-align:center}
+/* layout: bold */
+.card[data-l="bold"]{background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff}
+.card[data-l="bold"] .top{display:none}
+.card[data-l="bold"] .av{margin:22px 0 0 20px;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.2)}
+.card[data-l="bold"] .role,.card[data-l="bold"] .soc a{color:#fff}
+.card[data-l="bold"] .body h3{font-size:2rem}
+.card[data-l="bold"] .chips li{background:rgba(255,255,255,.22)}
+.card[data-l="bold"] .acts a{background:#fff;color:#111}
+.card[data-l="bold"] .acts a.o{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.card[data-l="bold"] .acts a.full{background:#111;color:#fff}
+.card[data-l="bold"] .qr{border-color:rgba(255,255,255,.3)}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+#linkOut{margin-top:10px;font-size:.8rem}
+.vo{display:none}
+.view .panel,.view header,.view .hint:not(.vo){display:none}
+.view .vo{display:block}
+.view .grid{grid-template-columns:minmax(0,1fr)}
+.view .preview{position:static}
+.hint{text-align:center;color:var(--mute);font-size:.8rem;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Parichay</h1>
+  <p>Your digital introduction. Build a phone-ready visiting card with call, WhatsApp and map buttons, plus a QR code that saves your contact.</p>
+</header>
+<div class="grid">
+<section class="panel" aria-label="Card details">
+  <fieldset><legend>Start fast</legend>
+    <label for="tpl">Profession template</label>
+    <select id="tpl"><option value="">Choose a template…</option><option value="tutor">Tutor</option><option value="doctor">Doctor</option><option value="salon">Salon</option><option value="shop">Shop</option><option value="photo">Photographer</option><option value="baker">Home baker</option></select>
+    <label>Card language</label>
+    <div class="seg" id="langs"></div>
+  </fieldset>
+  <fieldset><legend>About you</legend>
+    <div class="row">
+      <div><label for="name">Name</label><input id="name" value="Riya Sharma" autocomplete="off"></div>
+      <div><label for="role">Profession or business</label><input id="role" value="Maths and Science Tutor" autocomplete="off"></div>
+    </div>
+    <label for="bio">Short bio</label>
+    <textarea id="bio">Helping Class 8–12 students feel confident in maths. Small batches, weekly tests, and doubt-clearing on WhatsApp.</textarea>
+    <label for="services">Services <small>(separate with commas)</small></label>
+    <input id="services" value="Home tuition, Online classes, Exam prep">
+    <label for="hours">Working hours</label>
+    <input id="hours" value="Mon–Sat, 4 pm – 8 pm">
+    <label for="photo">Photo or logo</label>
+    <input id="photo" type="file" accept="image/*">
+  </fieldset>
+  <fieldset><legend>Contact</legend>
+    <div class="row">
+      <div><label for="phone">Phone</label><input id="phone" type="tel" value="+91 98300 00000"></div>
+      <div><label for="wa">WhatsApp <small>(blank = same as phone)</small></label><input id="wa" type="tel"></div>
+    </div>
+    <div class="row">
+      <div><label for="email">Email</label><input id="email" type="email" value="riya@example.com"></div>
+      <div><label for="addr">Address or area</label><input id="addr" value="Salt Lake, Kolkata"></div>
+    </div>
+    <label for="book">“Book now” link <small>(booking page, Google Form, etc.)</small></label>
+    <input id="book" type="url" placeholder="https://">
+  </fieldset>
+  <fieldset><legend>Links</legend>
+    <div class="row">
+      <div><label for="insta">Instagram</label><input id="insta" type="url" placeholder="https://instagram.com/…"></div>
+      <div><label for="linkedin">LinkedIn</label><input id="linkedin" type="url" placeholder="https://linkedin.com/in/…"></div>
+      <div><label for="youtube">YouTube</label><input id="youtube" type="url" placeholder="https://youtube.com/…"></div>
+      <div><label for="web">Website</label><input id="web" type="url" placeholder="https://"></div>
+    </div>
+    <label for="review">Google review link</label>
+    <input id="review" type="url" placeholder="https://g.page/…">
+    <label for="gal">Gallery photos <small>(paste up to 4 image links, one per line)</small></label>
+    <textarea id="gal" placeholder="https://…/photo1.jpg"></textarea>
+  </fieldset>
+  <fieldset><legend>Design</legend>
+    <label>Layout</label>
+    <div class="seg" id="layouts"></div>
+    <label>Colours</label>
+    <div class="themes" id="themes" role="group" aria-label="Colours"></div>
+    <div class="row">
+      <div><label for="c1">Your main colour</label><input id="c1" type="color" value="#0e7490"></div>
+      <div><label for="c2">Your accent colour</label><input id="c2" type="color" value="#f59e0b"></div>
+    </div>
+    <label>Font</label>
+    <div class="seg" id="fonts"></div>
+    <div class="actions">
+      <button class="btn" id="dl" type="button">Download as image</button>
+      <a class="btn alt" id="share" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <button class="btn alt" id="copy" type="button">Copy card link</button>
+      <button class="btn alt" id="reset" type="button">Clear all</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <input id="linkOut" readonly hidden aria-label="Your card link">
+  </fieldset>
+</section>
+
+<aside class="preview" aria-label="Live preview">
+  <article class="card" id="card" data-l="classic" data-f="sans">
+    <div class="top"></div>
+    <div class="av" id="av"></div>
+    <div class="body">
+      <h3 id="cName"></h3>
+      <p class="role" id="cRole"></p>
+      <p class="bio" id="cBio"></p>
+      <ul class="chips" id="cChips"></ul>
+      <div class="acts">
+        <a id="aCall" href="#"></a><a id="aWa" href="#" target="_blank" rel="noopener"></a>
+        <a class="o" id="aMail" href="#"></a><a class="o" id="aMap" href="#" target="_blank" rel="noopener"></a>
+        <a class="full" id="aBook" href="#" target="_blank" rel="noopener"></a>
+      </div>
+      <div class="soc" id="cSoc"></div>
+      <div class="gal hide" id="cGal"></div>
+      <p class="meta" id="cHours"></p>
+      <p class="meta" id="cAddr"></p>
+      <div class="qr"><div class="box" id="qr"></div><p id="qrTxt"></p></div>
+    </div>
+  </article>
+  <p class="hint">The preview updates as you type.</p>
+  <p class="hint vo"><a href="?">Make your own card with Parichay</a></p>
+</aside>
+</div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var THEMES={forest:["#1f6f5c","#7fd1ae"],sunset:["#c2410c","#fbbf24"],ocean:["#1d4ed8","#67e8f9"],plum:["#7e22ce","#f9a8d4"],rose:["#be185d","#fda4af"],gold:["#92400e","#facc15"],mint:["#0f766e","#bef264"],slate:["#334155","#94a3b8"],crimson:["#991b1b","#fb923c"],night:["#38bdf8","#a78bfa","dark"]};
+  var LAYOUTS=[["classic","Classic"],["center","Centered"],["bold","Bold"]];
+  var FONTS=[["sans","Modern"],["serif","Elegant"],["round","Friendly"]];
+  var LANGS={en:["English","Call","WhatsApp","Email","Directions","Book now","Scan to save this contact."],hi:["हिन्दी","कॉल करें","WhatsApp","ईमेल","रास्ता","बुक करें","संपर्क सेव करने के लिए स्कैन करें।"],bn:["বাংলা","ফোন করুন","WhatsApp","ইমেল","দিকনির্দেশ","বুক করুন","যোগাযোগ সেভ করতে স্ক্যান করুন।"]};
+  var TPL={
+    tutor:["Maths and Science Tutor","Helping Class 8–12 students feel confident. Small batches, weekly tests, and doubt-clearing on WhatsApp.","Home tuition, Online classes, Exam prep","Mon–Sat, 4 pm – 8 pm"],
+    doctor:["General Physician","Caring, evidence-based treatment for the whole family. Appointments by phone or WhatsApp.","Consultation, Health check-ups, Vaccination, Follow-ups","Mon–Sat, 10 am – 2 pm and 6 – 8 pm"],
+    salon:["Hair and Beauty Studio","Haircuts, makeup and skin care in a calm, clean space. Walk-ins welcome.","Haircuts, Bridal makeup, Facials, Hair spa","Daily, 10 am – 8 pm"],
+    shop:["Neighbourhood Grocery and Daily Needs","Fresh stock, fair prices, and free delivery nearby. Order by WhatsApp.","Home delivery, Fresh vegetables, Monthly orders","Daily, 7 am – 10 pm"],
+    photo:["Wedding and Portrait Photographer","Natural, unposed photos that tell your story. Packages for every budget.","Weddings, Pre-wedding shoots, Portraits, Events","By appointment"],
+    baker:["Home Baker","Cakes baked fresh to order with no preservatives. Custom designs on request.","Custom cakes, Cupcakes, Birthday orders","Orders 2 days in advance"]
+  };
+  var S={theme:"forest",layout:"classic",font:"sans",lang:"en",photo:"",thumb:""};
+  var F=["name","role","bio","services","hours","phone","wa","email","addr","book","insta","linkedin","youtube","web","review","gal"];
+  var timer=null;
+
+  function seg(boxId,items,key,after){
+    var box=$(boxId);
+    items.forEach(function(it){
+      var b=document.createElement("button");b.type="button";b.textContent=it[1];
+      b.setAttribute("aria-pressed",S[key]===it[0]);
+      b.addEventListener("click",function(){S[key]=it[0];Array.prototype.forEach.call(box.children,function(x){x.setAttribute("aria-pressed",x===b)});render()});
+      box.appendChild(b);
+    });
+  }
+  seg("layouts",LAYOUTS,"layout");
+  seg("fonts",FONTS,"font");
+  seg("langs",Object.keys(LANGS).map(function(k){return [k,LANGS[k][0]]}),"lang");
+
+  var tbox=$("themes");
+  Object.keys(THEMES).forEach(function(k){
+    var b=document.createElement("button");b.type="button";b.className="sw";
+    b.style.background="linear-gradient(135deg,"+THEMES[k][0]+","+THEMES[k][1]+")";
+    b.setAttribute("aria-label",k+" colours");b.setAttribute("aria-pressed",k===S.theme);
+    b.addEventListener("click",function(){S.theme=k;mark();render()});
+    tbox.appendChild(b);
+  });
+  function mark(){Array.prototype.forEach.call(tbox.children,function(x,i){x.setAttribute("aria-pressed",Object.keys(THEMES)[i]===S.theme)})}
+  ["c1","c2"].forEach(function(id){$(id).addEventListener("input",function(){S.theme="custom";mark();render()})});
+
+  function digits(s){return (s||"").replace(/[^\d]/g,"")}
+  function phoneIntl(raw){var d=digits(raw);return d.length===10?"91"+d:d}
+  function link(a,href,on){a.hidden=!on;if(on)a.href=href}
+
+  function render(){
+    var card=$("card"),L=LANGS[S.lang];
+    var t=S.theme==="custom"?[$("c1").value,$("c2").value]:THEMES[S.theme];
+    card.style.setProperty("--c1",t[0]);card.style.setProperty("--c2",t[1]);
+    card.style.setProperty("--cbg",t[2]?"#111827":"#fff");
+    card.style.setProperty("--ctext",t[2]?"#f3f4f6":"#1d1b19");
+    card.dataset.l=S.layout;card.dataset.f=S.font;
+    var v={};F.forEach(function(f){v[f]=$(f).value.trim()});
+    $("cName").textContent=v.name||"Your name";
+    $("cRole").textContent=v.role;
+    $("cBio").textContent=v.bio;$("cBio").classList.toggle("hide",!v.bio);
+    var ul=$("cChips");ul.innerHTML="";
+    v.services.split(",").map(function(s){return s.trim()}).filter(Boolean).slice(0,8).forEach(function(s){var li=document.createElement("li");li.textContent=s;ul.appendChild(li)});
+    var av=$("av");av.innerHTML="";
+    if(S.photo){var im=document.createElement("img");im.src=S.photo;im.alt="";av.appendChild(im)}
+    else av.textContent=(v.name.charAt(0)||"?").toUpperCase();
+    var ph=phoneIntl(v.phone),wa=phoneIntl(v.wa||v.phone);
+    $("aCall").textContent=L[1];$("aWa").textContent=L[2];$("aMail").textContent=L[3];$("aMap").textContent=L[4];$("aBook").textContent=L[5];$("qrTxt").textContent=L[6];
+    link($("aCall"),"tel:+"+ph,!!ph);link($("aWa"),"https://wa.me/"+wa,!!wa);
+    link($("aMail"),"mailto:"+v.email,!!v.email);
+    link($("aMap"),"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(v.addr),!!v.addr);
+    link($("aBook"),v.book,/^https?:\/\//.test(v.book));
+    var soc=$("cSoc");soc.innerHTML="";
+    [["insta","Instagram"],["linkedin","LinkedIn"],["youtube","YouTube"],["web","Website"],["review","Leave a review"]].forEach(function(p){
+      if(/^https?:\/\//.test(v[p[0]])){var a=document.createElement("a");a.href=v[p[0]];a.target="_blank";a.rel="noopener";a.textContent=p[1];soc.appendChild(a)}
+    });
+    var g=$("cGal");g.innerHTML="";
+    v.gal.split("\n").map(function(u){return u.trim()}).filter(function(u){return /^https?:\/\//.test(u)}).slice(0,4).forEach(function(u){var i=document.createElement("img");i.src=u;i.alt="";i.loading="lazy";i.onerror=function(){i.remove()};g.appendChild(i)});
+    g.classList.toggle("hide",!g.children.length);
+    $("cHours").textContent=v.hours?"Hours: "+v.hours:"";$("cHours").classList.toggle("hide",!v.hours);
+    $("cAddr").textContent=v.addr;$("cAddr").classList.toggle("hide",!v.addr);
+    $("share").dataset.msg="Hi, I’m "+v.name+(v.role?" – "+v.role:"")+(ph?". Call or WhatsApp: +"+ph:"");
+    clearTimeout(timer);timer=setTimeout(function(){qr(v,ph)},250);
+  }
+
+  function qr(v,ph){
+    var s="BEGIN:VCARD\nVERSION:3.0\nFN:"+v.name+"\n"+(v.role?"TITLE:"+v.role+"\n":"")+(ph?"TEL:+"+ph+"\n":"")+(v.email?"EMAIL:"+v.email+"\n":"")+(v.web?"URL:"+v.web+"\n":"")+"END:VCARD";
+    var box=$("qr");box.innerHTML="";
+    try{new QRCode(box,{text:s,width:84,height:84,correctLevel:QRCode.CorrectLevel.L})}catch(e){box.textContent="QR unavailable"}
+  }
+
+  F.forEach(function(f){$(f).addEventListener("input",render)});
+  $("photo").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){S.photo=r.result;var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=96;var m=Math.min(im.width,im.height),x=c.getContext("2d");x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);S.thumb=c.toDataURL("image/jpeg",.6)};im.src=r.result;render()};r.readAsDataURL(f)});
+  $("tpl").addEventListener("change",function(e){var t=TPL[e.target.value];if(!t)return;$("role").value=t[0];$("bio").value=t[1];$("services").value=t[2];$("hours").value=t[3];render()});
+  $("reset").addEventListener("click",function(){F.forEach(function(f){$(f).value=""});S.photo="";S.thumb="";$("photo").value="";render();$("name").focus()});
+  function enc(t){var b=new TextEncoder().encode(t),r="";b.forEach(function(x){r+=String.fromCharCode(x)});return btoa(r).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+  function dec(t){t=t.replace(/-/g,"+").replace(/_/g,"/");var r=atob(t),b=new Uint8Array(r.length);for(var i=0;i<r.length;i++)b[i]=r.charCodeAt(i);return new TextDecoder().decode(b)}
+  function cardLink(){
+    var d={};F.forEach(function(f){d[f]=$(f).value.trim()});
+    d.s={t:S.theme,l:S.layout,f:S.font,g:S.lang,c1:$("c1").value,c2:$("c2").value,p:S.thumb};
+    return location.href.split("#")[0].split("?")[0]+"?c="+enc(JSON.stringify(d));
+  }
+  function loadShared(){
+    try{
+      var m=/[?&]c=([^&#]+)/.exec(location.search);if(!m)return;
+      var d=JSON.parse(dec(m[1])),s=d.s||{};
+      F.forEach(function(f){$(f).value=d[f]||""});
+      S.theme=(THEMES[s.t]||s.t==="custom")?s.t:"forest";S.layout=s.l||"classic";S.font=s.f||"sans";S.lang=LANGS[s.g]?s.g:"en";
+      if(s.c1)$("c1").value=s.c1;if(s.c2)$("c2").value=s.c2;
+      S.photo=S.thumb=s.p||"";
+      document.body.classList.add("view");document.title=(d.name||"Card")+" – Digital card";
+    }catch(e){}
+  }
+  $("copy").addEventListener("click",function(){
+    var u=cardLink(),o=$("linkOut"),st=$("status");o.hidden=false;o.value=u;o.select();
+    var done=function(){st.textContent="Link copied. Anyone who opens it sees this card. (The link works once this page is on your own hosting.)"};
+    try{navigator.clipboard.writeText(u).then(done,function(){st.textContent="Copy the link shown below."})}catch(e){st.textContent="Copy the link shown below."}
+  });
+  $("share").addEventListener("click",function(){this.href="https://wa.me/?text="+encodeURIComponent((this.dataset.msg||"")+"\n"+cardLink())});
+  function snap(skip){return html2canvas($("card"),{scale:2,backgroundColor:null,useCORS:true,ignoreElements:function(e){return skip&&e.id==="cGal"}})}
+  $("dl").addEventListener("click",function(){
+    var st=$("status");st.textContent="Preparing image…";
+    function fail(){st.textContent="Could not create the image. Take a screenshot of the card instead."}
+    function save(c,note){var a=document.createElement("a");a.download="parichay-card.png";a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();st.textContent=note+" If no file appeared, open this page from your own hosted link and try again."}
+    try{snap(false).then(function(c){save(c,"Image created.")}).catch(function(){snap(true).then(function(c){save(c,"Image created without the gallery photos.")}).catch(fail)})}catch(e){fail()}
+  });
+  loadShared();
+  render();
+})();
+</script>
+</body>
+</html>
